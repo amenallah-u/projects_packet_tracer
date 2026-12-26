@@ -1,0 +1,12 @@
+hostname SW-INVITE
+vlan 50
+interface range fa0/1
+ switchport mode access
+ switchport access vlan 50
+interface range fa0/2 - 3
+ switchport mode trunk
+interface vlan 50
+ ip address 192.168.50.2 255.255.255.0
+ no shutdown
+ip default-gateway 192.168.50.1
+ntp server 192.168.80.13

@@ -1,0 +1,12 @@
+hostname SW-SECURITE
+vlan 60
+interface range fa0/1 - 3
+ switchport mode access
+ switchport access vlan 60
+interface range fa0/4 - 5
+ switchport mode trunk
+interface vlan 60
+ ip address 192.168.60.2 255.255.255.0
+ no shutdown
+ip default-gateway 192.168.60.1
+ntp server 192.168.80.13

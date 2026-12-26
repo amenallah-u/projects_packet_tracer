@@ -1,0 +1,10 @@
+hostname ISP2
+interface s0/1/0
+ encapsulation frame-relay
+ ip address 8.8.8.1 255.255.255.0
+ frame-relay map ip 8.8.8.2 201 broadcast
+ no shutdown
+interface g0/0/0
+ ip address 200.0.0.1 255.255.255.248
+ no shutdown
+ip route 100.0.0.0 255.255.255.252 8.8.8.2

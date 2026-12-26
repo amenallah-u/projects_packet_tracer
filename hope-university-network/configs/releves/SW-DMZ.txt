@@ -1,0 +1,10 @@
+hostname SW-DMZ
+interface range fa0/1 - 7
+ switchport mode access
+ switchport access vlan 80
+interface range fa0/1 - 6
+ spanning-tree portfast
+interface range gi0/1 - 2
+ switchport mode access
+ switchport access vlan 80
+ntp server 192.168.80.13

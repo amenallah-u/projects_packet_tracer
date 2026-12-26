@@ -1,0 +1,3 @@
+- `releves/` : extraits condensés des `startup-config` relevés sur les équipements (interfaces inutiles omises).
+- `appliquees/` : commandes données pendant le projet ; à comparer avec un `show running-config`.
+- `proposees/` : modèles non encore vérifiés.

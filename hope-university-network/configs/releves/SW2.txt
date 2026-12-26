@@ -1,0 +1,8 @@
+hostname SW2
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 20480
+spanning-tree vlan 10,20,30,40,50,60,70 priority 24576
+interface range fa0/1 - 24
+ switchport mode trunk
+interface range fa0/23 - 24
+ channel-group 1 mode active
