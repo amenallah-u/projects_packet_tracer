@@ -1,0 +1,117 @@
+enable
+configure terminal
+hostname MLS2
+service password-encryption
+enable secret <PASSWORD>
+username amen privilege 15 secret <PASSWORD>
+ip domain-name lab.local
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+ login local
+line vty 0 15
+ login local
+ transport input ssh
+exit
+spanning-tree mode rapid-pvst
+vlan 10
+ name IT
+vlan 20
+ name MANAGEMENT
+vlan 30
+ name SALES
+vlan 99
+ name NETMGMT
+vlan 200
+ name VOICE_SALES
+vlan 999
+ name NATIVE
+exit
+ip routing
+spanning-tree vlan 20,200 priority 4096
+spanning-tree vlan 10,30,99 priority 8192
+interface range fa0/2 - 3
+ shutdown
+ no channel-group
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,200
+ switchport nonegotiate
+ channel-group 1 mode passive
+interface port-channel 1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,200
+ switchport nonegotiate
+interface range fa0/2 - 3
+ no shutdown
+interface range fa0/1 , fa0/4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,200
+ switchport nonegotiate
+interface vlan 10
+ ip address 10.0.0.3 255.255.255.0
+ standby version 2
+ standby 10 ip 10.0.0.1
+ standby 10 priority 100
+ standby 10 preempt
+ no shutdown
+interface vlan 20
+ ip address 20.0.0.3 255.255.255.0
+ standby version 2
+ standby 20 ip 20.0.0.1
+ standby 20 priority 110
+ standby 20 preempt
+ no shutdown
+interface vlan 30
+ ip address 30.0.0.3 255.255.255.0
+ standby version 2
+ standby 30 ip 30.0.0.1
+ standby 30 priority 100
+ standby 30 preempt
+ no shutdown
+interface vlan 99
+ ip address 192.168.99.3 255.255.255.0
+ standby version 2
+ standby 99 ip 192.168.99.1
+ standby 99 priority 100
+ standby 99 preempt
+ no shutdown
+interface vlan 200
+ ip address 40.0.0.3 255.255.255.0
+ standby version 2
+ standby 200 ip 40.0.0.1
+ standby 200 priority 110
+ standby 200 preempt
+ no shutdown
+exit
+! DHCP: each MLS serves half of every subnet
+ip dhcp excluded-address 10.0.0.1 10.0.0.127
+ip dhcp pool IT
+ network 10.0.0.0 255.255.255.0
+ default-router 10.0.0.1
+exit
+ip dhcp excluded-address 20.0.0.1 20.0.0.127
+ip dhcp pool MANAGEMENT
+ network 20.0.0.0 255.255.255.0
+ default-router 20.0.0.1
+exit
+ip dhcp excluded-address 30.0.0.1 30.0.0.127
+ip dhcp pool SALES
+ network 30.0.0.0 255.255.255.0
+ default-router 30.0.0.1
+exit
+ip dhcp excluded-address 40.0.0.1 40.0.0.127
+ip dhcp pool VOICE
+ network 40.0.0.0 255.255.255.0
+ default-router 40.0.0.1
+exit
+interface range fa0/5 - 24 , gi0/1 - 2
+ shutdown
+end
+write memory

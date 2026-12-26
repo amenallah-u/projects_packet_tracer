@@ -1,0 +1,68 @@
+enable
+configure terminal
+hostname SW2
+service password-encryption
+enable secret <PASSWORD>
+username amen privilege 15 secret <PASSWORD>
+ip domain-name lab.local
+crypto key generate rsa
+1024
+ip ssh version 2
+line console 0
+ login local
+line vty 0 15
+ login local
+ transport input ssh
+exit
+spanning-tree mode rapid-pvst
+vlan 10
+ name IT
+vlan 20
+ name MANAGEMENT
+vlan 30
+ name SALES
+vlan 99
+ name NETMGMT
+vlan 200
+ name VOICE_SALES
+vlan 999
+ name NATIVE
+exit
+interface range fa0/5 - 6
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,200
+ switchport nonegotiate
+ ip dhcp snooping trust
+interface range fa0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation restrict
+interface range fa0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation restrict
+interface range fa0/7 - 8
+ no switchport voice vlan
+ no switchport access vlan
+ shutdown
+interface range fa0/9 - 24 , gi0/1 - 2
+ shutdown
+interface vlan 99
+ ip address 192.168.99.12 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.99.1
+ip dhcp snooping
+ip dhcp snooping vlan 10,20,30,200
+no ip dhcp snooping information option
+end
+write memory
